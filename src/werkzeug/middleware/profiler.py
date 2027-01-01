@@ -15,6 +15,7 @@ that may be slowing down your application.
 from __future__ import annotations
 
 import os.path
+import re
 import sys
 import time
 import typing as t
@@ -140,13 +141,22 @@ class ProfilerMiddleware:
                 }
                 filename = self._filename_format(environ)
             else:
+                safe_method = re.sub(r"[^\w.-]", "_", environ["REQUEST_METHOD"])
+                safe_path = (
+                    environ["PATH_INFO"].strip("/").replace("/", ".") or "root"
+                )
+                safe_path = re.sub(r"[^\w.-]", "_", safe_path)
                 filename = self._filename_format.format(
-                    method=environ["REQUEST_METHOD"],
-                    path=environ["PATH_INFO"].strip("/").replace("/", ".") or "root",
+                    method=safe_method,
+                    path=safe_path,
                     elapsed=elapsed * 1000.0,
                     time=time.time(),
                 )
             filename = os.path.join(self._profile_dir, filename)
+            if os.path.dirname(os.path.abspath(filename)) != os.path.abspath(
+                self._profile_dir
+            ):
+                return [body]
             profile.dump_stats(filename)
 
         if self._stream is not None:
