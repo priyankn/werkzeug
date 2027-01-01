@@ -68,6 +68,10 @@ def websocket(request):
             break
 
         in_data = stream.recv(4096)
+
+        if not in_data:
+            break
+
         ws.receive_data(in_data)
 
     # The connection will be closed at this point, but WSGI still

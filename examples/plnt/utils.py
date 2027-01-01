@@ -28,7 +28,7 @@ url_adapter = local("url_adapter")
 
 # let's use jinja for templates this time
 template_path = path.join(path.dirname(__file__), "templates")
-jinja_env = Environment(loader=FileSystemLoader(template_path))
+jinja_env = Environment(loader=FileSystemLoader(template_path), autoescape=True)
 
 
 # the collected url patterns
