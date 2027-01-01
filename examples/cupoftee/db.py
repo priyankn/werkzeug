@@ -2,8 +2,7 @@
 multiprocess mode that's good enough.
 """
 import dbm
-from pickle import dumps
-from pickle import loads
+import json
 from threading import Lock
 
 
@@ -21,7 +20,7 @@ class Database:
     def _load_key(self, key):
         if key in self._local:
             return self._local[key]
-        rv = loads(self._fs[key])
+        rv = json.loads(self._fs[key])
         self._local[key] = rv
         return rv
 
@@ -56,7 +55,7 @@ class Database:
     def sync(self):
         with self._lock:
             for key, value in self._local.items():
-                self._fs[key] = dumps(value, 2)
+                self._fs[key] = json.dumps(value)
             self._fs.sync()
 
     def close(self):
