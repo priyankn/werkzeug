@@ -420,8 +420,8 @@ class Map:
                     "Couldn't determine current subdomain, but subdomain"
                     " matching is enabled. Using configured default"
                     f" {self.default_subdomain!r}.\n"
-                    f"Current server name {wsgi_server_name!r} isn't under"
-                    f" configured server name {server_name!r}.",
+                    "Current server name isn't under configured server"
+                    f" name {server_name!r}.",
                     stacklevel=2,
                 )
             else:
