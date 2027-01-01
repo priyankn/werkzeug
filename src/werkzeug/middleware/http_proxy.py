@@ -13,6 +13,7 @@ from __future__ import annotations
 import typing as t
 import wsgiref.types as wt
 from http import client
+from posixpath import normpath
 from urllib.parse import quote
 from urllib.parse import urlsplit
 
@@ -124,7 +125,10 @@ class ProxyMiddleware:
                 headers["Host"] = opts["host"]
 
             headers.extend(opts["headers"])
-            remote_path = path
+            remote_path = normpath(path) or "/"
+
+            if not remote_path.startswith(prefix):
+                return Response("Forbidden", status=400)
 
             if opts["remove_prefix"]:
                 remote_path = remote_path[len(prefix) :].lstrip("/")
