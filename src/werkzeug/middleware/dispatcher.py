@@ -61,13 +61,15 @@ class DispatcherMiddleware:
         script = environ.get("PATH_INFO", "")
         path_info = ""
 
-        while "/" in script:
-            if script in self.mounts:
-                app = self.mounts[script]
+        # Match mount keys longest-first instead of peeling one segment
+        # at a time, so cost is proportional to the number of mounts
+        # rather than the number of path segments.
+        for prefix in sorted(self.mounts, key=len, reverse=True):
+            if script == prefix or script.startswith(prefix + "/"):
+                app = self.mounts[prefix]
+                path_info = script[len(prefix):]
+                script = prefix
                 break
-
-            script, last_item = script.rsplit("/", 1)
-            path_info = f"/{last_item}{path_info}"
         else:
             app = self.mounts.get(script, self.app)
 
