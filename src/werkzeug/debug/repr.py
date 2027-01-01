@@ -133,7 +133,7 @@ class DebugReprGenerator:
         pattern = repr(obj.pattern)
         pattern = codecs.decode(pattern, "unicode-escape", "ignore")
         pattern = f"r{pattern}"
-        return f're.compile(<span class="string regex">{pattern}</span>)'
+        return f're.compile(<span class="string regex">{escape(pattern)}</span>)'
 
     def string_repr(self, obj: str | bytes, limit: int = 70) -> str:
         buf = ['<span class="string">']
